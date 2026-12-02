@@ -24,6 +24,7 @@ public class RobotContainer {
     private final IntakePivot piv = new IntakePivot();
     private final Feeder feed = new Feeder();
     private final Flywheels fly = new Flywheels();
+    private final Turret tur = new Turret();
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(1).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
 
@@ -44,7 +45,7 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        ;
+        
         driverController.leftBumper().whileTrue(new InstantCommand(() -> inta.set_Velocity(4500)));
         driverController.rightBumper().whileTrue(new InstantCommand(() -> inta.stop_intake()));
         driverController.a().whileTrue(new InstantCommand(() -> spin.stop_spin()));
@@ -52,11 +53,12 @@ public class RobotContainer {
         driverController.a().whileTrue(new InstantCommand(() -> fly.stop_fly()));
         driverController.b().whileTrue(new InstantCommand(() -> spin.set_Velocity(4500)));
         driverController.b().whileTrue(new InstantCommand(() -> feed.set_Velocity(4500)));
-        driverController.b().whileTrue(new InstantCommand(() -> fly.set_VelocityL(4500)));
-        driverController.b().whileTrue(new InstantCommand(() -> fly.set_VelocityR(4500)));
+        driverController.b().whileTrue(new InstantCommand(() -> fly.set_Velocity(4500)));
         driverController.leftTrigger().whileTrue(new InstantCommand(() -> piv.set_Position(15.5)));
         driverController.rightTrigger().whileTrue(new InstantCommand(() -> piv.set_Position(0)));
-        
+        driverController.povUp().whileTrue(new InstantCommand(() -> tur.set_Position(tur.get_Position() + 0.2)));
+        driverController.povDown().whileTrue(new InstantCommand(() -> tur.set_Position(tur.get_Position() - 0.2)));
+
         drivetrain.setDefaultCommand(
             drivetrain.applyRequest(() -> {
                 double cappedMaxSpeed = MaxSpeed;
