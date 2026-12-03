@@ -4,6 +4,8 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
@@ -15,13 +17,14 @@ public class Feeder extends SubsystemBase {
         configs.Slot0.kP = 0.8;
         configs.Slot0.kI = 0;
         configs.Slot0.kD = 0;
+        configs.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         feederMotor.getConfigurator().apply(configs);
     }
     public double get_Velocity(){
         return feederMotor.getVelocity().getValueAsDouble();
     }
     public void set_Velocity(double vel){
-        feederMotor.setControl(v_request.withVelocity(vel/60));
+        feederMotor.setControl(v_request.withVelocity(vel/60.0));
     }
     public void stop_feeder(){
         feederMotor.setVoltage(0);

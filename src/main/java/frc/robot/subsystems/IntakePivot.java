@@ -28,6 +28,7 @@ public class IntakePivot extends SubsystemBase {
   public double get_Position(){
     return intakePivotMotor.getPosition().getValueAsDouble();
   }
+  
 
   @Override
 

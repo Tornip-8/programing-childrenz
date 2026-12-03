@@ -28,10 +28,10 @@ public class RobotContainer {
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(1).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
 
-    private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
-            .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
-            .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
-    private final Telemetry logger = new Telemetry(MaxSpeed);
+    // private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
+    //         .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
+    //         .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
+    // private final Telemetry logger = new Telemetry(MaxSpeed);
     public final CommandXboxController driverController = new CommandXboxController(0);
     BangBangController controller = new BangBangController();
     public final CommandXboxController operatorController = new CommandXboxController(1);
@@ -47,39 +47,41 @@ public class RobotContainer {
     private void configureBindings() {
         
         driverController.leftBumper().whileTrue(new InstantCommand(() -> inta.set_Velocity(4500)));
-        driverController.rightBumper().whileTrue(new InstantCommand(() -> inta.stop_intake()));
+        driverController.leftBumper().whileFalse(new InstantCommand(() -> inta.stop_intake()));
         driverController.a().whileTrue(new InstantCommand(() -> spin.stop_spin()));
         driverController.a().whileTrue(new InstantCommand(() -> feed.stop_feeder()));
         driverController.a().whileTrue(new InstantCommand(() -> fly.stop_fly()));
         driverController.b().whileTrue(new InstantCommand(() -> spin.set_Velocity(4500)));
         driverController.b().whileTrue(new InstantCommand(() -> feed.set_Velocity(4500)));
-        driverController.b().whileTrue(new InstantCommand(() -> fly.set_Velocity(4500)));
+        driverController.b().whileTrue(new InstantCommand(() -> fly.set_Velocity(1300)));
         driverController.leftTrigger().whileTrue(new InstantCommand(() -> piv.set_Position(15.5)));
         driverController.rightTrigger().whileTrue(new InstantCommand(() -> piv.set_Position(0)));
         driverController.povUp().whileTrue(new InstantCommand(() -> tur.set_Position(tur.get_Position() + 0.2)));
         driverController.povDown().whileTrue(new InstantCommand(() -> tur.set_Position(tur.get_Position() - 0.2)));
+        driverController.a().whileTrue(new InstantCommand(() -> piv.set_Position(7.75)));//agitate
+        driverController.a().whileFalse(new InstantCommand(() -> piv.set_Position(15)));
 
-        drivetrain.setDefaultCommand(
-            drivetrain.applyRequest(() -> {
-                double cappedMaxSpeed = MaxSpeed;
-                double cappedMaxAngularVelocity = MaxAngularRate;
+        // drivetrain.setDefaultCommand(
+        //     drivetrain.applyRequest(() -> {
+        //         double cappedMaxSpeed = MaxSpeed;
+        //         double cappedMaxAngularVelocity = MaxAngularRate;
 
-                if (driverController.rightTrigger(0.3).getAsBoolean()) {
-                    cappedMaxSpeed = 0.7; //meters per second
-                    cappedMaxAngularVelocity *= 0.5; //radiants per seconds
-                }
+        //         if (driverController.rightTrigger(0.3).getAsBoolean()) {
+        //             cappedMaxSpeed = 0.7; //meters per second
+        //             cappedMaxAngularVelocity *= 0.5; //radiants per seconds
+        //         }
                 
-                double xVel = Math.max(-cappedMaxSpeed, Math.min(cappedMaxSpeed,-driverController.getLeftY() * MaxSpeed));
-                double yVel = Math.max(-cappedMaxSpeed, Math.min(cappedMaxSpeed,-driverController.getLeftX() * MaxSpeed));
-                double rotVel = Math.max(-cappedMaxAngularVelocity, Math.min(cappedMaxAngularVelocity, -driverController.getRightX() * MaxAngularRate));
+        //         double xVel = Math.max(-cappedMaxSpeed, Math.min(cappedMaxSpeed,-driverController.getLeftY() * MaxSpeed));
+        //         double yVel = Math.max(-cappedMaxSpeed, Math.min(cappedMaxSpeed,-driverController.getLeftX() * MaxSpeed));
+        //         double rotVel = Math.max(-cappedMaxAngularVelocity, Math.min(cappedMaxAngularVelocity, -driverController.getRightX() * MaxAngularRate));
 
-                return drive.withVelocityX(xVel)
-                    .withVelocityY(yVel)
-                    .withRotationalRate(rotVel);
-            })
-        );
+        //         return drive.withVelocityX(xVel)
+        //             .withVelocityY(yVel)
+        //             .withRotationalRate(rotVel);
+        //     })
+        // );
 
-        drivetrain.registerTelemetry(logger::telemeterize);
+        // drivetrain.registerTelemetry(logger::telemeterize);
 
         driverController.start().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric)); // zero gyro
     }

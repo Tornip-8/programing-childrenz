@@ -31,8 +31,8 @@ public class Flywheels extends SubsystemBase {
         return rightFlywheelMotor.getVelocity().getValueAsDouble();
     }
     public void set_Velocity(double vel){
-        leftFlywheelMotor.setControl(v_request.withVelocity(vel));
-        rightFlywheelMotor.setControl(v_request.withVelocity(vel));
+        leftFlywheelMotor.setControl(v_request.withVelocity(vel/60.0));
+        rightFlywheelMotor.setControl(v_request.withVelocity(vel/60.0));
     }
    
     
